@@ -785,6 +785,17 @@ export global Games {
     callback tower-new();
 }
 
+export struct GameEntry { title: string, path: string, platform: string }
+export global GameCenter {
+    in property <[GameEntry]> games;
+    in property <string> rom-dir: "~/Games/roms/gba";
+    in property <string> emulator: "Not configured";
+    in property <string> status: "";
+    in property <bool> scanning: false;
+    callback scan();
+    callback launch(int);
+}
+
 export struct WxHour { time: string, temp: string, glyph: string, rain: string }
 export struct WxDay { day: string, glyph: string, lo: int, hi: int, rain: string, desc: string }
 export struct WxPlace { name: string, sub: string, cur: bool }

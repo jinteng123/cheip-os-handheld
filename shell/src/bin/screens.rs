@@ -1506,7 +1506,7 @@ fn main() {
             o.extend(["2048", "tower", "weather", "music", "radio"].map(String::from));
         }
         cheip_shell::ctl_audio::preview(&ui);
-        for app in ["camera", "clock", "notes", "calculator", "calendar", "files", "store", "detox", "music", "2048", "tower"] {
+        for app in ["camera", "clock", "notes", "calculator", "calendar", "files", "store", "detox", "music", "2048", "tower", "game-center"] {
             shell.invoke_close_app();
             ctx.advance(500);
             open(app);
@@ -1653,7 +1653,7 @@ fn main() {
             o.extend(["2048", "tower", "weather", "music", "radio"].map(String::from));
         }
         cheip_shell::ctl_audio::preview(&ui);
-        let all = ["settings", "files", "store", "weather", "phone", "messages", "browser", "clock", "calendar", "notes", "calculator", "camera", "music", "radio", "detox", "2048", "tower"];
+        let all = ["settings", "files", "store", "weather", "phone", "messages", "browser", "clock", "calendar", "notes", "calculator", "camera", "music", "radio", "detox", "2048", "tower", "game-center"];
         for a in all.iter().filter(|a| list.is_empty() || list == "1" || list.split(',').any(|x| x == **a)) {
             open(a);
             ctx.advance(900);

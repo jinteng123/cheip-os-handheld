@@ -1,0 +1,72 @@
+import { Theme } from "theme.slint";
+import { GameCenter, GameEntry, Shell } from "data.slint";
+import { Icon, Icons, StatusBar, PillButton } from "components.slint";
+import { ListView } from "std-widgets.slint";
+
+component GameRow inherits Rectangle {
+    in property <GameEntry> game;
+    in property <int> index;
+    height: 74px;
+    background: tap.pressed ? Theme.container-highest : transparent;
+    Rectangle {
+        x: 16px; y: 10px; width: 52px; height: 52px; border-radius: 16px;
+        background: Theme.primary-container;
+        Icon { d: Icons.app-tower; size: 26px; tint: Theme.on-primary-container; }
+    }
+    Text {
+        x: 84px; y: 14px; width: parent.width - 104px;
+        text: root.game.title; color: Theme.on-surface; font-family: Theme.body;
+        font-size: 16px; font-weight: 600; overflow: elide;
+    }
+    Text {
+        x: 84px; y: 38px; width: parent.width - 104px;
+        text: root.game.platform + "  ·  " + root.game.path;
+        color: Theme.on-surface-variant; font-family: Theme.body; font-size: 12px; overflow: elide;
+    }
+    tap := TouchArea { clicked => { GameCenter.launch(root.index); } }
+}
+
+export component GameCenterApp inherits Rectangle {
+    background: Theme.surface;
+    StatusBar { y: 0; width: parent.width; }
+    Text {
+        x: 24px; y: 40px; width: parent.width - 48px;
+        text: @tr("Game Center"); color: Theme.on-surface; font-family: Theme.display;
+        font-size: 30px; font-weight: 500;
+    }
+    Text {
+        x: 24px; y: 82px; width: parent.width - 48px;
+        text: @tr("GBA games"); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px;
+    }
+    Rectangle {
+        x: 16px; y: 116px; width: parent.width - 32px; height: 78px;
+        border-radius: 22px; background: Theme.container-low;
+        Text {
+            x: 16px; y: 12px; width: parent.width - 124px;
+            text: GameCenter.rom-dir; color: Theme.on-surface; font-family: Theme.body; font-size: 13px; overflow: elide;
+        }
+        Text {
+            x: 16px; y: 38px; width: parent.width - 124px;
+            text: GameCenter.status != "" ? GameCenter.status : GameCenter.emulator;
+            color: Theme.on-surface-variant; font-family: Theme.body; font-size: 12px; overflow: elide;
+        }
+        PillButton { x: parent.width - 104px; y: 17px; label: @tr("Scan"); active: true; clicked => { GameCenter.scan(); } }
+    }
+    if GameCenter.games.length == 0: Rectangle {
+        x: 24px; y: 232px; width: parent.width - 48px; height: 150px;
+        Text {
+            y: 16px; width: parent.width; text: @tr("No GBA games yet");
+            color: Theme.on-surface; font-family: Theme.display; font-size: 20px; font-weight: 500;
+            horizontal-alignment: center;
+        }
+        Text {
+            y: 52px; width: parent.width; text: @tr("Put .gba files in the folder above, then scan again.");
+            color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px;
+            wrap: word-wrap; horizontal-alignment: center;
+        }
+    }
+    ListView {
+        x: 8px; y: 210px; width: parent.width - 16px; height: parent.height - 226px;
+        for game[i] in GameCenter.games: GameRow { game: game; index: i; width: parent.width; }
+    }
+}
