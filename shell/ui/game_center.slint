@@ -46,8 +46,8 @@ component GameRow inherits Rectangle {
 component EmulatorRow inherits Rectangle {
     in property <EmulatorEntry> emulator;
     in property <int> index;
-    height: 88px;
-    border-radius: 24px;
+    height: 158px;
+    border-radius: 30px;
     background: root.index == GameCenter.selected-emulator ? Theme.primary-container : (tap.pressed ? Theme.container-highest : Theme.container-low);
     border-width: root.index == GameCenter.selected-emulator ? 2px : 1px;
     border-color: root.index == GameCenter.selected-emulator ? Theme.primary : Theme.outline-variant.with-alpha(0.55);
@@ -58,22 +58,25 @@ component EmulatorRow inherits Rectangle {
     animate border-color { duration: Theme.fast; }
 
     Rectangle {
-        x: 12px; y: 12px; width: 64px; height: 64px; border-radius: 20px;
+        x: 16px; y: 16px; width: 120px; height: 120px; border-radius: 30px;
         background: @linear-gradient(145deg, Theme.primary 0%, Theme.tertiary 100%);
-        Icon { x: 18px; y: 18px; d: Icons.app-tower; size: 28px; tint: Theme.on-primary; }
+        Rectangle { x: 18px; y: 18px; width: 84px; height: 84px; border-radius: 42px; background: #ffffff18; }
+        Rectangle { x: 30px; y: 30px; width: 60px; height: 60px; border-radius: 18px; background: #00000020; }
+        Icon { x: 46px; y: 46px; d: Icons.app-tower; size: 30px; tint: Theme.on-primary; }
+        Text { y: 94px; width: parent.width; text: root.emulator.platform; color: Theme.on-primary; font-family: Theme.body; font-size: 10px; font-weight: 700; horizontal-alignment: center; }
     }
     Text {
-        x: 90px; y: 14px; width: parent.width - 150px;
-        text: root.emulator.name; color: Theme.on-surface; font-family: Theme.display;
-        font-size: 18px; font-weight: 600; overflow: elide;
+        x: 154px; y: 28px; width: parent.width - 166px;
+        text: root.emulator.platform == "GBA" ? @tr("Game Boy Advance") : root.emulator.platform;
+        color: Theme.on-surface; font-family: Theme.display; font-size: 17px; font-weight: 700; overflow: elide;
     }
     Text {
-        x: 90px; y: 45px; width: parent.width - 108px;
-        text: root.emulator.available ? root.emulator.platform + "  ·  " + root.emulator.command : root.emulator.platform + "  ·  " + @tr("Unavailable");
-        color: root.emulator.available ? Theme.on-surface-variant : Theme.error; font-family: Theme.body; font-size: 12px; overflow: elide;
+        x: 154px; y: 58px; width: parent.width - 176px;
+        text: root.emulator.name + (root.emulator.available ? "  ·  " + @tr("Ready") : "  ·  " + @tr("Unavailable"));
+        color: root.emulator.available ? Theme.on-surface-variant : Theme.error; font-family: Theme.body; font-size: 13px; overflow: elide;
     }
     Rectangle {
-        x: parent.width - 68px; y: 14px; width: 52px; height: 22px; border-radius: 11px;
+        x: 154px; y: 92px; width: 68px; height: 24px; border-radius: 12px;
         background: root.emulator.available ? Theme.primary.with-alpha(0.22) : Theme.error-container;
         Text {
             width: parent.width; height: parent.height; text: root.emulator.available ? @tr("READY") : @tr("OFF");
@@ -82,7 +85,7 @@ component EmulatorRow inherits Rectangle {
         }
     }
     if root.index == GameCenter.selected-emulator: Icon {
-        x: parent.width - 32px; y: 53px; d: Icons.check-f; size: 16px; tint: Theme.primary;
+        x: parent.width - 38px; y: 108px; d: Icons.play-f; size: 20px; tint: Theme.primary;
     }
     tap := TouchArea {
         clicked => {
@@ -191,27 +194,27 @@ export component GameCenterApp inherits Rectangle {
         Rectangle { x: -56px; y: 132px; width: 126px; height: 126px; border-radius: 63px; background: Theme.tertiary.with-alpha(0.14); }
         Text { x: 24px; y: 20px; text: @tr("CHEIP PLAY"); color: Theme.primary; font-family: Theme.body; font-size: 11px; font-weight: 700; }
         Text { x: 24px; y: 46px; width: parent.width - 48px; text: @tr("Game Center"); color: Theme.on-surface; font-family: Theme.display; font-size: 34px; font-weight: 700; }
-        Text { x: 24px; y: 94px; width: parent.width - 48px; text: GameCenter.chooser ? @tr("Choose your engine and start playing") : @tr("Your library is ready"); color: Theme.on-surface.with-alpha(0.78); font-family: Theme.body; font-size: 14px; }
+        Text { x: 24px; y: 94px; width: parent.width - 48px; text: GameCenter.chooser ? @tr("Choose a system and start playing") : @tr("Your library is ready"); color: Theme.on-surface.with-alpha(0.78); font-family: Theme.body; font-size: 14px; }
         Rectangle {
             x: 24px; y: 137px; width: 104px; height: 28px; border-radius: 14px; background: #00000028;
-            Text { width: parent.width; height: parent.height; text: GameCenter.chooser ? @tr("GBA  /  CORE") : @tr("GBA  /  LIBRARY"); color: Theme.on-surface; font-family: Theme.body; font-size: 10px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            Text { width: parent.width; height: parent.height; text: GameCenter.chooser ? @tr("SYSTEMS  /  01") : @tr("GBA  /  LIBRARY"); color: Theme.on-surface; font-family: Theme.body; font-size: 10px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
         }
     }
 
-    if GameCenter.chooser: Text { x: 24px; y: 236px; text: @tr("SELECT YOUR ENGINE"); color: Theme.primary; font-family: Theme.body; font-size: 11px; font-weight: 700; }
+    if GameCenter.chooser: Text { x: 24px; y: 236px; text: @tr("SYSTEM SELECT"); color: Theme.primary; font-family: Theme.body; font-size: 11px; font-weight: 700; }
     if GameCenter.chooser: Rectangle {
         x: 20px; y: 258px; width: parent.width - 40px; height: 64px;
         border-radius: 22px; background: Theme.container-low; border-width: 1px; border-color: Theme.outline-variant.with-alpha(0.45);
-        Text { x: 16px; y: 10px; width: parent.width - 122px; text: @tr("User-installed emulators"); color: Theme.on-surface; font-family: Theme.body; font-size: 13px; font-weight: 600; overflow: elide; }
-        Text { x: 16px; y: 34px; width: parent.width - 122px; text: GameCenter.status != "" ? GameCenter.status : (GameCenter.emulators.length > 0 ? @tr("Ready to launch") : @tr("Install one and rescan")); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 11px; overflow: elide; }
-        PillButton { x: parent.width - 96px; y: 12px; label: @tr("Rescan"); icon: Icons.refresh; active: true; pad: 12px; clicked => { GameCenter.scan(); } }
+        Text { x: 16px; y: 10px; width: parent.width - 122px; text: @tr("Installed systems"); color: Theme.on-surface; font-family: Theme.body; font-size: 13px; font-weight: 600; overflow: elide; }
+        Text { x: 16px; y: 34px; width: parent.width - 122px; text: GameCenter.status != "" ? GameCenter.status : (GameCenter.emulators.length > 0 ? @tr("One system ready") : @tr("Install one and rescan")); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 11px; overflow: elide; }
+        PillButton { x: parent.width - 96px; y: 12px; label: @tr("Scan"); icon: Icons.refresh; active: true; pad: 12px; clicked => { GameCenter.scan(); } }
     }
     if GameCenter.chooser && GameCenter.emulators.length == 0: Rectangle {
         x: 24px; y: 346px; width: parent.width - 48px; height: 144px;
         border-radius: 26px; background: Theme.container-low; border-width: 1px; border-color: Theme.outline-variant.with-alpha(0.4);
         Rectangle { x: (parent.width - 52px) / 2; y: 18px; width: 52px; height: 52px; border-radius: 18px; background: Theme.secondary-container; Icon { x: 14px; y: 14px; d: Icons.app-tower; size: 24px; tint: Theme.on-secondary-container; } }
-        Text { y: 82px; width: parent.width; text: @tr("No emulator found"); color: Theme.on-surface; font-family: Theme.display; font-size: 17px; font-weight: 600; horizontal-alignment: center; }
-        Text { y: 106px; width: parent.width; text: @tr("Install an emulator yourself, then rescan."); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 11px; horizontal-alignment: center; }
+        Text { y: 82px; width: parent.width; text: @tr("No systems found"); color: Theme.on-surface; font-family: Theme.display; font-size: 17px; font-weight: 600; horizontal-alignment: center; }
+        Text { y: 106px; width: parent.width; text: @tr("Install an emulator yourself, then scan."); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 11px; horizontal-alignment: center; }
     }
     if GameCenter.chooser && GameCenter.emulators.length > 0: ListView {
         x: 16px; y: 338px; width: parent.width - 32px; height: parent.height - 406px;

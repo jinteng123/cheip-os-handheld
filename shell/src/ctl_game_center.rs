@@ -174,6 +174,8 @@ fn push(ui: &AppWindow) {
         && (selected_emulator as usize) < g.get_emulators().row_count()
     {
         selected_emulator
+    } else if g.get_emulators().row_count() > 0 {
+        0
     } else {
         -1
     };
