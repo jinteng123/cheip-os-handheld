@@ -97,6 +97,7 @@ fn push(ui: &AppWindow) {
     g.set_scanning(true);
     let games = scan_roms();
     g.set_games(ModelRc::new(VecModel::from(games)));
+    g.set_selected_index(0);
     g.set_rom_dir(rom_dir().to_string_lossy().to_string().into());
     let emulator = configured_emulator().unwrap_or_else(|| "Not configured".into());
     g.set_emulator(emulator.into());

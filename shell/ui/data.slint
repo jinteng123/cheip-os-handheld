@@ -792,6 +792,7 @@ export global GameCenter {
     in property <string> emulator: "Not configured";
     in property <string> status: "";
     in property <bool> scanning: false;
+        in-out property <int> selected-index: 0;
     callback scan();
     callback launch(int);
 }

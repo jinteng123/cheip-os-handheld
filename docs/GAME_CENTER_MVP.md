@@ -26,6 +26,14 @@ The MVP must:
 - Cloud saves
 - Hardware-specific kernel changes
 
+## Desktop keyboard controls
+
+- Up and Down move the selected game.
+- Home and End jump to the first or last game.
+- PageUp and PageDown move by five games.
+- Enter or Space launches the selected game.
+- `S` scans the ROM directory again.
+
 ## Expected files
 
 - `shell/ui/game_center.slint` for the page UI

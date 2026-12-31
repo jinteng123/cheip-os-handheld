@@ -7,7 +7,7 @@ component GameRow inherits Rectangle {
     in property <GameEntry> game;
     in property <int> index;
     height: 74px;
-    background: tap.pressed ? Theme.container-highest : transparent;
+    background: root.index == GameCenter.selected-index ? Theme.container-high : (tap.pressed ? Theme.container-highest : transparent);
     Rectangle {
         x: 16px; y: 10px; width: 52px; height: 52px; border-radius: 16px;
         background: Theme.primary-container;
@@ -23,11 +23,63 @@ component GameRow inherits Rectangle {
         text: root.game.platform + "  ·  " + root.game.path;
         color: Theme.on-surface-variant; font-family: Theme.body; font-size: 12px; overflow: elide;
     }
-    tap := TouchArea { clicked => { GameCenter.launch(root.index); } }
+    tap := TouchArea {
+        clicked => {
+            GameCenter.selected-index = root.index;
+            GameCenter.launch(root.index);
+        }
+    }
 }
 
 export component GameCenterApp inherits Rectangle {
     background: Theme.surface;
+    key-focus := FocusScope {
+        width: 0px;
+        height: 0px;
+        focus-on-click: false;
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow) {
+                if (GameCenter.games.length > 0) {
+                    GameCenter.selected-index = min(GameCenter.games.length - 1, GameCenter.selected-index + 1);
+                }
+                return accept;
+            }
+            if (event.text == Key.UpArrow) {
+                GameCenter.selected-index = max(0, GameCenter.selected-index - 1);
+                return accept;
+            }
+            if (event.text == Key.PageDown) {
+                if (GameCenter.games.length > 0) {
+                    GameCenter.selected-index = min(GameCenter.games.length - 1, GameCenter.selected-index + 5);
+                }
+                return accept;
+            }
+            if (event.text == Key.PageUp) {
+                GameCenter.selected-index = max(0, GameCenter.selected-index - 5);
+                return accept;
+            }
+            if (event.text == Key.Home) {
+                GameCenter.selected-index = 0;
+                return accept;
+            }
+            if (event.text == Key.End) {
+                GameCenter.selected-index = max(0, GameCenter.games.length - 1);
+                return accept;
+            }
+            if (event.text == Key.Return || event.text == Key.Space) {
+                if (GameCenter.games.length > 0) {
+                    GameCenter.launch(GameCenter.selected-index);
+                }
+                return accept;
+            }
+            if (event.text == "s" || event.text == "S") {
+                GameCenter.scan();
+                return accept;
+            }
+            reject
+        }
+    }
     StatusBar { y: 0; width: parent.width; }
     Text {
         x: 24px; y: 40px; width: parent.width - 48px;
