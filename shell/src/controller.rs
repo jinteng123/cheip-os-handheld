@@ -122,6 +122,18 @@ pub fn initial(s: &str) -> SharedString {
     s.chars().find(|c| c.is_alphanumeric()).map(|c| c.to_uppercase().to_string()).unwrap_or_else(|| "#".into()).into()
 }
 
+/// Handheld images can boot directly into the Game Center. Keep the switch in
+/// the environment so the same Shell binary still serves phone images.
+pub fn handheld_boot() -> bool {
+    std::env::var("CHEIP_HANDHELD").is_ok_and(|v| matches!(v.trim(), "1" | "true" | "yes"))
+        || std::env::var("CHEIP_BOOT_APP").is_ok_and(|v| v.trim() == "game-center")
+}
+
+fn open_game_center(ui: &AppWindow) {
+    let w = ui.window().size().to_logical(ui.window().scale_factor());
+    ui.global::<Shell>().invoke_open_app("game-center".into(), w.width / 2.0 - 28.0, 60.0, 56.0);
+}
+
 /// "22:47" today, "Yesterday", otherwise "Nov 25"
 pub fn when(ts: i64, now: NaiveDateTime) -> String {
     let Some(t) = chrono::DateTime::from_timestamp(ts, 0).map(|d| d.with_timezone(&Local).naive_local()) else { return String::new() };
@@ -3125,10 +3137,15 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
                     s.store.data.prefs.insert("setup_done".into(), "1".into());
                     s.store.save();
                 }
-                // Straight to the home, behind a short "getting ready" animation
+                // Straight to the home or the handheld launcher, behind a short
+                // "getting ready" animation.
                 crate::keys::touch_activity();
                 g.set_step(4);
-                ui.global::<Shell>().set_screen(ScreenId::Home);
+                if handheld_boot() {
+                    open_game_center(&ui);
+                } else {
+                    ui.global::<Shell>().set_screen(ScreenId::Home);
+                }
                 let w = ui.as_weak();
                 slint::Timer::single_shot(std::time::Duration::from_millis(1600), move || {
                     if let Some(ui) = w.upgrade() {
@@ -4579,6 +4596,14 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
             });
         }
         let _ = size; // display size option removed: the default scale stays
+    }
+    if handheld_boot() && st.borrow().store.data.prefs.contains_key("setup_done") {
+        let w = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::from_millis(0), move || {
+            if let Some(ui) = w.upgrade() {
+                open_game_center(&ui);
+            }
+        });
     }
     st
 }

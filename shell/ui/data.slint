@@ -786,15 +786,20 @@ export global Games {
 }
 
 export struct GameEntry { title: string, path: string, platform: string }
+export struct EmulatorEntry { name: string, command: string, platform: string, available: bool }
 export global GameCenter {
     in property <[GameEntry]> games;
+    in property <[EmulatorEntry]> emulators;
     in property <string> rom-dir: "~/Games/roms/gba";
     in property <string> emulator: "Not configured";
     in property <string> status: "";
     in property <bool> scanning: false;
-        in-out property <int> selected-index: 0;
+    in-out property <int> selected-index: 0;
+    in-out property <int> selected-emulator: -1;
+    in-out property <bool> chooser: true;
     callback scan();
     callback launch(int);
+    callback select-emulator(int);
 }
 
 export struct WxHour { time: string, temp: string, glyph: string, rain: string }

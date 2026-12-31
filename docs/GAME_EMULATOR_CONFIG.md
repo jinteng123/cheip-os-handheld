@@ -3,6 +3,10 @@
 Game Center does not bundle an emulator. It launches the emulator selected by
 the user and passes the selected ROM path as one argument.
 
+This boundary is mandatory. The project never installs or downloads an
+emulator, ROM, or BIOS, and no such files belong in the repository or system
+image. See [GAME_CONSTRAINTS.md](GAME_CONSTRAINTS.md).
+
 ## Configuration priority
 
 The launcher checks these sources in order.
@@ -18,7 +22,8 @@ directly to that executable, without a shell.
 ## Configuration file
 
 Use one key per line. Blank lines and lines beginning with `#` are ignored.
-Both `gba_emulator` and `emulator` are accepted.
+Both `gba_emulator` and `emulator` are accepted. Multiple entries create the
+emulator choices shown at Game Center startup.
 
 ```ini
 # Example for a user-installed emulator

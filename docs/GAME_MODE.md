@@ -14,12 +14,24 @@ on a PC.
 
 - Game Boy Advance
 - Desktop keyboard input during development
-- One configurable emulator command
+- One or more user-configured emulator commands
 - Real hardware testing after the desktop flow works
 
-The current Game Center implementation scans `~/Games/roms/gba` and launches
-the configured emulator. Configuration details are in
+The current Game Center implementation opens an emulator picker, scans
+`~/Games/roms/gba`, and launches the selected user-installed emulator.
+Configuration details are in
 [GAME_EMULATOR_CONFIG.md](GAME_EMULATOR_CONFIG.md).
+
+## Handheld boot mode
+
+Set `CHEIP_HANDHELD=1` or `CHEIP_BOOT_APP=game-center` in the device session
+environment to open the Game Center immediately after boot. The first-boot
+date and time setup still runs before the launcher. A handheld image can place
+the setting in `/var/lib/cheip/shell.env`.
+
+```sh
+CHEIP_HANDHELD=1
+```
 
 ## Non-goals for the first milestone
 

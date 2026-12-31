@@ -31,6 +31,8 @@ jobs:
           # a fresh cache: the one left by the Ubuntu 26.04 runs had no slint
           # in it ("can't find crate for slint", 10/12)
           prefix-key: v2-u2404
+      - name: Check Game Center asset constraints
+        run: bash scripts/check-game-assets.sh
       # the site carries the demo and the updates of every phone: a demo that
       # does not build stopped both (30/12, 0.6.48)
       - name: The web demo still builds

@@ -1,5 +1,5 @@
 import { Theme } from "theme.slint";
-import { GameCenter, GameEntry, Shell } from "data.slint";
+import { GameCenter, GameEntry, EmulatorEntry, Shell } from "data.slint";
 import { Icon, Icons, StatusBar, PillButton } from "components.slint";
 import { ListView } from "std-widgets.slint";
 
@@ -31,6 +31,33 @@ component GameRow inherits Rectangle {
     }
 }
 
+component EmulatorRow inherits Rectangle {
+    in property <EmulatorEntry> emulator;
+    in property <int> index;
+    height: 74px;
+    background: root.index == GameCenter.selected-emulator ? Theme.container-high : (tap.pressed ? Theme.container-highest : transparent);
+    Rectangle {
+        x: 16px; y: 10px; width: 52px; height: 52px; border-radius: 16px;
+        background: Theme.secondary-container;
+        Icon { d: Icons.app-tower; size: 26px; tint: Theme.on-secondary-container; }
+    }
+    Text {
+        x: 84px; y: 14px; width: parent.width - 104px;
+        text: root.emulator.name; color: Theme.on-surface; font-family: Theme.body;
+        font-size: 16px; font-weight: 600; overflow: elide;
+    }
+    Text {
+        x: 84px; y: 38px; width: parent.width - 104px;
+        text: root.emulator.available ? root.emulator.platform + "  ·  " + root.emulator.command : root.emulator.platform + "  ·  " + @tr("Unavailable");
+        color: root.emulator.available ? Theme.on-surface-variant : Theme.error; font-family: Theme.body; font-size: 12px; overflow: elide;
+    }
+    tap := TouchArea {
+        clicked => {
+            GameCenter.select-emulator(root.index);
+        }
+    }
+}
+
 export component GameCenterApp inherits Rectangle {
     background: Theme.surface;
     key-focus := FocusScope {
@@ -39,6 +66,32 @@ export component GameCenterApp inherits Rectangle {
         focus-on-click: false;
         init => { self.focus(); }
         key-pressed(event) => {
+            if (GameCenter.chooser) {
+                if (event.text == Key.DownArrow || event.text == Key.PageDown) {
+                    if (GameCenter.emulators.length > 0) {
+                        GameCenter.selected-emulator = min(GameCenter.emulators.length - 1, max(0, GameCenter.selected-emulator) + (event.text == Key.PageDown ? 5 : 1));
+                    }
+                    return accept;
+                }
+                if (event.text == Key.UpArrow || event.text == Key.PageUp) {
+                    GameCenter.selected-emulator = max(0, GameCenter.selected-emulator - (event.text == Key.PageUp ? 5 : 1));
+                    return accept;
+                }
+                if (event.text == Key.Home) {
+                    GameCenter.selected-emulator = 0;
+                    return accept;
+                }
+                if (event.text == Key.End) {
+                    GameCenter.selected-emulator = max(0, GameCenter.emulators.length - 1);
+                    return accept;
+                }
+                if (event.text == Key.Return || event.text == Key.Space) {
+                    if (GameCenter.emulators.length > 0) {
+                        GameCenter.select-emulator(max(0, GameCenter.selected-emulator));
+                    }
+                    return accept;
+                }
+            }
             if (event.text == Key.DownArrow) {
                 if (GameCenter.games.length > 0) {
                     GameCenter.selected-index = min(GameCenter.games.length - 1, GameCenter.selected-index + 1);
@@ -88,23 +141,55 @@ export component GameCenterApp inherits Rectangle {
     }
     Text {
         x: 24px; y: 82px; width: parent.width - 48px;
-        text: @tr("GBA games"); color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px;
+        text: GameCenter.chooser ? @tr("Choose an emulator") : @tr("GBA games");
+        color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px;
     }
-    Rectangle {
+    if GameCenter.chooser: Rectangle {
         x: 16px; y: 116px; width: parent.width - 32px; height: 78px;
         border-radius: 22px; background: Theme.container-low;
         Text {
             x: 16px; y: 12px; width: parent.width - 124px;
-            text: GameCenter.rom-dir; color: Theme.on-surface; font-family: Theme.body; font-size: 13px; overflow: elide;
+            text: @tr("User-installed emulators"); color: Theme.on-surface; font-family: Theme.body; font-size: 13px; overflow: elide;
         }
         Text {
             x: 16px; y: 38px; width: parent.width - 124px;
-            text: GameCenter.status != "" ? GameCenter.status : GameCenter.emulator;
+            text: GameCenter.status != "" ? GameCenter.status : @tr("Nothing is installed yet");
             color: Theme.on-surface-variant; font-family: Theme.body; font-size: 12px; overflow: elide;
         }
-        PillButton { x: parent.width - 104px; y: 17px; label: @tr("Scan"); active: true; clicked => { GameCenter.scan(); } }
+        PillButton { x: parent.width - 104px; y: 17px; label: @tr("Rescan"); active: true; clicked => { GameCenter.scan(); } }
     }
-    if GameCenter.games.length == 0: Rectangle {
+    if GameCenter.chooser && GameCenter.emulators.length == 0: Rectangle {
+        x: 24px; y: 232px; width: parent.width - 48px; height: 150px;
+        Text {
+            y: 16px; width: parent.width; text: @tr("No emulator found");
+            color: Theme.on-surface; font-family: Theme.display; font-size: 20px; font-weight: 500;
+            horizontal-alignment: center;
+        }
+        Text {
+            y: 52px; width: parent.width; text: @tr("Install an emulator yourself, then rescan.");
+            color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px;
+            wrap: word-wrap; horizontal-alignment: center;
+        }
+    }
+    if GameCenter.chooser && GameCenter.emulators.length > 0: ListView {
+        x: 8px; y: 210px; width: parent.width - 16px; height: parent.height - 226px;
+        for emulator[i] in GameCenter.emulators: EmulatorRow { emulator: emulator; index: i; width: parent.width; }
+    }
+    if !GameCenter.chooser: Rectangle {
+        x: 16px; y: 116px; width: parent.width - 32px; height: 78px;
+        border-radius: 22px; background: Theme.container-low;
+        Text {
+            x: 16px; y: 12px; width: parent.width - 124px;
+            text: GameCenter.emulator; color: Theme.on-surface; font-family: Theme.body; font-size: 13px; overflow: elide;
+        }
+        Text {
+            x: 16px; y: 38px; width: parent.width - 124px;
+            text: GameCenter.status != "" ? GameCenter.status : GameCenter.rom-dir;
+            color: Theme.on-surface-variant; font-family: Theme.body; font-size: 12px; overflow: elide;
+        }
+        PillButton { x: parent.width - 104px; y: 17px; label: @tr("Emulators"); active: true; clicked => { GameCenter.chooser = true; } }
+    }
+    if !GameCenter.chooser && GameCenter.games.length == 0: Rectangle {
         x: 24px; y: 232px; width: parent.width - 48px; height: 150px;
         Text {
             y: 16px; width: parent.width; text: @tr("No GBA games yet");
@@ -117,7 +202,7 @@ export component GameCenterApp inherits Rectangle {
             wrap: word-wrap; horizontal-alignment: center;
         }
     }
-    ListView {
+    if !GameCenter.chooser: ListView {
         x: 8px; y: 210px; width: parent.width - 16px; height: parent.height - 226px;
         for game[i] in GameCenter.games: GameRow { game: game; index: i; width: parent.width; }
     }
