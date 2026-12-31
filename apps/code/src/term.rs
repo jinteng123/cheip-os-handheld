@@ -369,7 +369,7 @@ impl Term {
     pub fn start(dir: &str, cols: usize, rows: usize, changed: impl Fn() + Send + 'static) -> Result<Term, String> {
         let mut master: libc::c_int = 0;
         let mut slave: libc::c_int = 0;
-        let r = unsafe { libc::openpty(&mut master, &mut slave, std::ptr::null_mut(), std::ptr::null(), std::ptr::null()) };
+        let r = unsafe { libc::openpty(&mut master, &mut slave, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut()) };
         if r != 0 {
             return Err("no pseudo-terminal".into());
         }

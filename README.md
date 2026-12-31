@@ -40,7 +40,7 @@ Any phone or tablet whose bootloader can be unlocked can run it. It started on a
 
 - **A real Linux.** The mainline kernel instead of a vendor kernel frozen years ago, with updates that keep coming over Wi-Fi.
 - **Fast on 1 GB.** The home screen and the everyday apps are written in Rust and drawn on the GPU.
-- **Android and Linux apps.** One Store with three shelves: Android apps through Waydroid (Aurora Store, F-Droid, VLC, NewPipe) or, experimental, one by one with [Cheip Bridge](docs/CHEIP-BRIDGE.md), Linux apps (Tuba, Dialect, Console, Chess) and the system's own apps.
+- **Android, Linux and handheld games.** One Store with three shelves: Android apps through Waydroid (Aurora Store, F-Droid, VLC, NewPipe) or, experimental, one by one with [Cheip Bridge](docs/CHEIP-BRIDGE.md), Linux apps (Tuba, Dialect, Console, Chess), the system's own apps and a Game Center for user-provided ROMs.
 - **Yours.** Eleven wallpapers, four icon styles, light and dark, widgets you move like apps, a home grid of 4, 3 or 2 columns.
 - **Calm and private.** Detox turns the home quiet. No account, no ads, no analytics.
 
@@ -101,6 +101,7 @@ Every system app (Phone, Messages, Files, Maps, Novagram, Camera, Mail...) can b
 - **Modem:** [on a Windows Phone Lumia](docs/guides/MODEM-LUMIA.md) (how the Lumia 735's encrypted modem was brought up) and [on Snapdragon Android phones](docs/guides/MODEM-ANDROID.md).
 - **Translate Cheip OS into your language:** [translation guide](docs/guides/TRANSLATE.md). No code needed.
 - **Shell and apps:** [architecture](docs/ARCHITECTURE.md) and [development](docs/DEVELOPMENT.md).
+- **Game Center:** [game mode](docs/GAME_MODE.md), [architecture](docs/GAME_ARCHITECTURE.md) and [emulator configuration](docs/GAME_EMULATOR_CONFIG.md).
 - **Security, what is protected and what is not:** [SECURITY.md](SECURITY.md).
 - **All the guides:** [docs/guides](docs/guides/README.md).
 - **How updates reach each device, and what forks should do:** [updates and channels](docs/OTA.md).

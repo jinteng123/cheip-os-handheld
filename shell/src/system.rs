@@ -592,7 +592,7 @@ pub fn android_memory() -> i32 {
 /// the compressed swap (MADV_PAGEOUT through process_madvise). The container's
 /// group has no memory controller on the phone, so "memory.reclaim" on it did
 /// nothing and a sleeping Android kept 300 MB (05/12). Returns the MB asked
-#[cfg(feature = "native")]
+#[cfg(all(feature = "native", any(target_os = "linux", target_os = "android")))]
 pub fn page_out_android() -> i64 {
     const MADV_PAGEOUT: libc::c_int = 21;
     let mut asked: i64 = 0;
@@ -639,6 +639,13 @@ pub fn page_out_android() -> i64 {
         }
     }
     asked / 1048576
+}
+
+/// Android memory reclaim is only available on Linux. Keep the public helper
+/// available on desktop builds so callers do not need platform-specific code.
+#[cfg(all(feature = "native", not(any(target_os = "linux", target_os = "android"))))]
+pub fn page_out_android() -> i64 {
+    0
 }
 
 pub fn model() -> String {

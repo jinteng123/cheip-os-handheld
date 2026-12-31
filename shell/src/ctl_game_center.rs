@@ -7,8 +7,46 @@ use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
 use crate::{AppWindow, GameCenter, GameEntry};
 
+const EMULATOR_ENV: &str = "CHEIP_GBA_EMULATOR";
+
 fn rom_dir() -> PathBuf {
     crate::files::home().join("Games/roms/gba")
+}
+
+fn emulator_config_path() -> PathBuf {
+    if let Ok(config_home) = std::env::var("XDG_CONFIG_HOME") {
+        if !config_home.trim().is_empty() {
+            return PathBuf::from(config_home).join("cheip/game-center.conf");
+        }
+    }
+    crate::files::home().join(".config/cheip/game-center.conf")
+}
+
+fn parse_emulator_config(contents: &str) -> Option<String> {
+    contents.lines().find_map(|line| {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            return None;
+        }
+        let (key, value) = line.split_once('=')?;
+        if !matches!(key.trim(), "gba_emulator" | "emulator") {
+            return None;
+        }
+        let value = value.trim().trim_matches(['"', '\'']);
+        (!value.is_empty()).then(|| value.to_string())
+    })
+}
+
+fn configured_emulator() -> Option<String> {
+    if let Ok(value) = std::env::var(EMULATOR_ENV) {
+        if !value.trim().is_empty() {
+            return Some(value.trim().to_string());
+        }
+    }
+
+    std::fs::read_to_string(emulator_config_path())
+        .ok()
+        .and_then(|contents| parse_emulator_config(&contents))
 }
 
 fn title(path: &Path) -> String {
@@ -18,44 +56,52 @@ fn title(path: &Path) -> String {
         .replace(['_', '-'], " ")
 }
 
+fn scan_roms_in(dir: &Path) -> Vec<GameEntry> {
+    let Ok(read) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut games: Vec<GameEntry> = read
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|p| {
+            p.is_file()
+                && p.extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|e| e.eq_ignore_ascii_case("gba"))
+        })
+        .map(|path| GameEntry {
+            title: title(&path).into(),
+            path: path.to_string_lossy().to_string().into(),
+            platform: "GBA".into(),
+        })
+        .collect();
+    games.sort_by(|a, b| {
+        a.title
+            .to_lowercase()
+            .cmp(&b.title.to_lowercase())
+            .then_with(|| a.path.cmp(&b.path))
+    });
+    games
+}
+
 fn scan_roms() -> Vec<GameEntry> {
     #[cfg(target_arch = "wasm32")]
     return Vec::new();
 
     #[cfg(not(target_arch = "wasm32"))]
-    {
-        let dir = rom_dir();
-        let Ok(read) = std::fs::read_dir(&dir) else {
-            return Vec::new();
-        };
-        let mut games: Vec<GameEntry> = read
-            .filter_map(Result::ok)
-            .map(|entry| entry.path())
-            .filter(|p| {
-                p.is_file()
-                    && p.extension()
-                        .and_then(|e| e.to_str())
-                        .is_some_and(|e| e.eq_ignore_ascii_case("gba"))
-            })
-            .map(|path| GameEntry {
-                title: title(&path).into(),
-                path: path.to_string_lossy().to_string().into(),
-                platform: "GBA".into(),
-            })
-            .collect();
-        games.sort_by(|a, b| a.title.to_lowercase().cmp(&b.title.to_lowercase()));
-        games
-    }
+    scan_roms_in(&rom_dir())
 }
 
 fn push(ui: &AppWindow) {
     let g = ui.global::<GameCenter>();
+    g.set_scanning(true);
     let games = scan_roms();
     g.set_games(ModelRc::new(VecModel::from(games)));
     g.set_rom_dir(rom_dir().to_string_lossy().to_string().into());
-    let emulator = std::env::var("CHEIP_GBA_EMULATOR").unwrap_or_else(|_| "Not configured".into());
+    let emulator = configured_emulator().unwrap_or_else(|| "Not configured".into());
     g.set_emulator(emulator.into());
     g.set_status(String::new().into());
+    g.set_scanning(false);
 }
 
 fn launch(ui: &AppWindow, index: i32) {
@@ -73,15 +119,11 @@ fn launch(ui: &AppWindow, index: i32) {
         let Some(game) = g.get_games().row_data(index.max(0) as usize) else {
             return;
         };
-        let Ok(command) = std::env::var("CHEIP_GBA_EMULATOR") else {
-            g.set_status("Set CHEIP_GBA_EMULATOR to an emulator command".into());
+        let Some(command) = configured_emulator() else {
+            g.set_status("Set CHEIP_GBA_EMULATOR or ~/.config/cheip/game-center.conf".into());
             return;
         };
-        if command.trim().is_empty() {
-            g.set_status("Set CHEIP_GBA_EMULATOR to an emulator command".into());
-            return;
-        }
-        match std::process::Command::new(command.trim())
+        match std::process::Command::new(command)
             .arg(game.path.as_str())
             .spawn()
         {
@@ -109,11 +151,64 @@ pub fn wire(ui: &AppWindow) {
 
 #[cfg(test)]
 mod tests {
-    use super::title;
+    use super::{parse_emulator_config, scan_roms_in, title};
     use std::path::Path;
 
     #[test]
     fn title_uses_filename_without_extension() {
         assert_eq!(title(Path::new("/tmp/My_Game.gba")), "My Game");
+    }
+
+    #[test]
+    fn scan_filters_extensions_and_sorts_titles() {
+        let dir = std::env::temp_dir().join(format!(
+            "cheip-game-center-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("system clock is before UNIX epoch")
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).expect("create test ROM directory");
+        std::fs::write(dir.join("Zelda.gba"), []).expect("write GBA fixture");
+        std::fs::write(dir.join("alpha.GBA"), []).expect("write uppercase GBA fixture");
+        std::fs::write(dir.join("ignore.zip"), []).expect("write unsupported fixture");
+        std::fs::create_dir(dir.join("folder.gba")).expect("write directory fixture");
+
+        let games = scan_roms_in(&dir);
+        assert_eq!(games.len(), 2);
+        assert_eq!(games[0].title, "alpha");
+        assert_eq!(games[1].title, "Zelda");
+
+        std::fs::remove_dir_all(dir).expect("remove test ROM directory");
+    }
+
+    #[test]
+    fn scan_missing_directory_is_empty() {
+        let dir =
+            std::env::temp_dir().join(format!("cheip-game-center-missing-{}", std::process::id()));
+        assert!(scan_roms_in(&dir).is_empty());
+    }
+
+    #[test]
+    fn config_parser_accepts_comments_and_quotes() {
+        let config = "# Cheip Game Center\nother=value\ngba_emulator = \"/usr/bin/mgba\"\n";
+        assert_eq!(
+            parse_emulator_config(config).as_deref(),
+            Some("/usr/bin/mgba")
+        );
+    }
+
+    #[test]
+    fn config_parser_accepts_emulator_alias() {
+        assert_eq!(
+            parse_emulator_config("emulator='/opt/emulators/gba'"),
+            Some("/opt/emulators/gba".to_string())
+        );
+    }
+
+    #[test]
+    fn config_parser_ignores_empty_values() {
+        assert_eq!(parse_emulator_config("gba_emulator =  \n"), None);
     }
 }

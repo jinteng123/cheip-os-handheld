@@ -17,6 +17,10 @@ on a PC.
 - One configurable emulator command
 - Real hardware testing after the desktop flow works
 
+The current Game Center implementation scans `~/Games/roms/gba` and launches
+the configured emulator. Configuration details are in
+[GAME_EMULATOR_CONFIG.md](GAME_EMULATOR_CONFIG.md).
+
 ## Non-goals for the first milestone
 
 - Bundled ROMs

@@ -744,7 +744,7 @@ impl SelectionHandler for State {
             return;
         };
         let mut fds = [0i32; 2];
-        if unsafe { libc::pipe2(fds.as_mut_ptr(), libc::O_CLOEXEC) } != 0 {
+        if !pipe_cloexec(&mut fds) {
             return;
         }
         use std::os::fd::FromRawFd;
@@ -762,6 +762,34 @@ impl SelectionHandler for State {
                 let _ = slint::invoke_from_event_loop(move || crate::controller::clip_copied(&t));
             }
         });
+    }
+}
+
+/// Create a close-on-exec pipe on every Unix target supported by the shell.
+/// Linux has `pipe2`, while macOS and the BSDs need the equivalent `fcntl`
+/// calls after `pipe`.
+fn pipe_cloexec(fds: &mut [libc::c_int; 2]) -> bool {
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    {
+        return unsafe { libc::pipe2(fds.as_mut_ptr(), libc::O_CLOEXEC) == 0 };
+    }
+
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
+    {
+        if unsafe { libc::pipe(fds.as_mut_ptr()) } != 0 {
+            return false;
+        }
+        for &fd in fds.iter() {
+            let flags = unsafe { libc::fcntl(fd, libc::F_GETFD) };
+            if flags < 0 || unsafe { libc::fcntl(fd, libc::F_SETFD, flags | libc::FD_CLOEXEC) } < 0 {
+                unsafe {
+                    libc::close(fds[0]);
+                    libc::close(fds[1]);
+                }
+                return false;
+            }
+        }
+        true
     }
 }
 impl DataDeviceHandler for State {
@@ -1711,6 +1739,7 @@ fn client_is_lowres(c: &Client) -> bool {
 }
 
 /// The process at the other end of a Wayland connection is Cheip Web
+#[cfg(any(target_os = "linux", target_os = "android"))]
 fn peer_is_browser(stream: &std::os::unix::net::UnixStream) -> bool {
     use std::os::fd::AsRawFd;
     let mut cred = libc::ucred { pid: 0, uid: 0, gid: 0 };
@@ -1720,6 +1749,11 @@ fn peer_is_browser(stream: &std::os::unix::net::UnixStream) -> bool {
         return false;
     }
     std::fs::read(format!("/proc/{}/cmdline", cred.pid)).map(|c| String::from_utf8_lossy(&c).contains("cheip-web")).unwrap_or(false)
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "android")))]
+fn peer_is_browser(_stream: &std::os::unix::net::UnixStream) -> bool {
+    false
 }
 
 /// linux-dmabuf for the apps. Mesa's EGL on Wayland finds the GPU through
@@ -1887,7 +1921,7 @@ pub fn start(ui: impl Fn(ToUi) + Send + 'static) -> Option<Handle> {
     Some(Handle { tx, taken, socket })
 }
 
-#[cfg(test)]
+#[cfg(all(test, any(target_os = "linux", target_os = "android")))]
 #[path = "wl_android_test.rs"]
 mod android_test;
 
