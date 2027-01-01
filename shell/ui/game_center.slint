@@ -66,9 +66,9 @@ component EmulatorRow inherits Rectangle {
         Text { y: 94px; width: parent.width; text: root.emulator.platform; color: Theme.on-primary; font-family: Theme.body; font-size: 10px; font-weight: 700; horizontal-alignment: center; }
     }
     Text {
-        x: 154px; y: 28px; width: parent.width - 166px;
+        x: 154px; y: 28px; width: parent.width - 160px;
         text: root.emulator.platform == "GBA" ? @tr("Game Boy Advance") : root.emulator.platform;
-        color: Theme.on-surface; font-family: Theme.display; font-size: 17px; font-weight: 700; overflow: elide;
+        color: Theme.on-surface; font-family: Theme.display; font-size: 15px; font-weight: 700; overflow: elide;
     }
     Text {
         x: 154px; y: 58px; width: parent.width - 176px;
