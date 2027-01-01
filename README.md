@@ -101,7 +101,7 @@ Every system app (Phone, Messages, Files, Maps, Novagram, Camera, Mail...) can b
 - **Modem:** [on a Windows Phone Lumia](docs/guides/MODEM-LUMIA.md) (how the Lumia 735's encrypted modem was brought up) and [on Snapdragon Android phones](docs/guides/MODEM-ANDROID.md).
 - **Translate Cheip OS into your language:** [translation guide](docs/guides/TRANSLATE.md). No code needed.
 - **Shell and apps:** [architecture](docs/ARCHITECTURE.md) and [development](docs/DEVELOPMENT.md).
-- **Game Center:** [game mode](docs/GAME_MODE.md), [frontend UI](docs/GAME_FRONTEND_UI.md), [architecture](docs/GAME_ARCHITECTURE.md), [emulator configuration](docs/GAME_EMULATOR_CONFIG.md) and [hard constraints](docs/GAME_CONSTRAINTS.md).
+- **Game Center:** [game mode](docs/GAME_MODE.md), [frontend UI](docs/GAME_FRONTEND_UI.md), [Pegasus-style integration](docs/GAME_PEGASUS_INTEGRATION.md), [architecture](docs/GAME_ARCHITECTURE.md), [emulator configuration](docs/GAME_EMULATOR_CONFIG.md) and [hard constraints](docs/GAME_CONSTRAINTS.md).
 - **Security, what is protected and what is not:** [SECURITY.md](SECURITY.md).
 - **All the guides:** [docs/guides](docs/guides/README.md).
 - **How updates reach each device, and what forks should do:** [updates and channels](docs/OTA.md).
