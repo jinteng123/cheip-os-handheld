@@ -433,6 +433,7 @@ export component AppWindow inherits Window {
     if root.awake && Shell.screen == ScreenId.home && !controls-slide.visible && !root.web-full && !(DetoxG.active && !Shell.app-open): StatusBar {
         // (beside the three buttons of a turned phone: the battery was under them)
         system: true; y: 0; x: 0; width: root.width - (Shell.app-open ? root.side-w : 0px);
+        notifs: Shell.app-id != "game-center";
         fg: rotwrap.bar-fg;
     }
 
